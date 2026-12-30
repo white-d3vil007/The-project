@@ -1,7 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import copy, math
 
-#includes the cost function
+#includes the cost function and this is for the multiple LR ig
 def compute_cost(x, y, w, b):
 
     m = x.shape[0]
@@ -54,10 +55,54 @@ def mult_reg(w,x,b):
     
     return f_wb
 
+# gradient for mult LR 
+def compute_MLRgradient(x,y,w,b):
+    m,n = x.shape
+    dj_dw = np.zeros((n,))  
+    dj_db = 0
+
+    for i in range(m):
+        err = (np.dot(x[i],w) + b) - y[i]
+
+        for j in range(n):
+            dj_dw[j] = dj_dw[j] + err * x[i,j]
+        dj_db = dj_db + err
+
+    dj_dw = dj_dw / m
+    dj_db = dj_db / m
+
+    return dj_dw,dj_db
+
+# gradient descent for MLR 
+def MLRgradient_descent(x,y,w,b,cost_function, gradient_function, alpha, num_iters):
+
+    w_in = copy.deepcopy(w)
+    b_in = b
+
+    for i in range(num_iters):
+
+        dj_dw, dj_db = gradient_function(x,y,w,b)
+        w = w - alpha * dj_dw
+        b = b - alpha * dj_db
+
+    return w,b
+
+
+# z-score normalization for feature scaling , better for optimizing gradient descent , not getting oval contour plots
+def zscore_norm(x):
+
+    # basically z = (x - mu) / sigma , nomalization
+
+    mu = np.mean(x, axis = 0) # 0 is mean of colums, 1 is for rows , good practice when we come across higher dimensional vectors
+    sd = np.std(x, axis = 0)
+
+    x_norm = (x - mu) / sd
+
+    return x_norm
 
 """
 
-# vectorization prac
+# VECTORIZATION PRAC
 
 a = np.array([1,2,3,4,6,7])
 print(a.shape) # shape attribute gives the dimensions 
@@ -101,3 +146,25 @@ print(e[1, :]) # accessing row and sub values of rows , similar to the slicing i
 
 
 """ 
+
+# FEATURE ENGINERRING AND POLY REGRESSION PRAC
+
+x = np.arange(0,20,1)
+#y = x**2
+#plt.scatter(x,y, marker = 'x',  c ='r')
+#plt.legend()
+#plt.show()
+x = np.c_[x, x**2, x**3] # c_ turns 1D arrays into 2D features matrix side by side as coloumns
+
+# add mean_normalization , changed the method to only give the changed normalized score, they are identical to the real one
+x = zscore_norm(x)
+
+# can also do more complicated ones like 
+y = np.cos(x/2)
+
+fig,ax=plt.subplots(1, 3, figsize=(12, 3), sharey=True)
+for i in range(len(ax)):
+    ax[i].scatter(x[:,i],y) # plotting each coloumn as a scatter plot
+ax[0].set_ylabel("y")
+plt.show()
+print(x)
