@@ -1,6 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import copy, math
+from sklearn.linear_model import SGDRegressor
+from sklearn.preprocessing import StandardScaler
 
 #includes the cost function and this is for the multiple LR ig
 def compute_cost(x, y, w, b):
@@ -146,11 +148,11 @@ print(e[1, :]) # accessing row and sub values of rows , similar to the slicing i
 
 
 """ 
-
+"""
 # FEATURE ENGINERRING AND POLY REGRESSION PRAC
 
 x = np.arange(0,20,1)
-#y = x**2
+y = x**2
 #plt.scatter(x,y, marker = 'x',  c ='r')
 #plt.legend()
 #plt.show()
@@ -159,7 +161,7 @@ x = np.c_[x, x**2, x**3] # c_ turns 1D arrays into 2D features matrix side by si
 # add mean_normalization , changed the method to only give the changed normalized score, they are identical to the real one
 x = zscore_norm(x)
 
-# can also do more complicated ones like 
+# can also do more complicated ones like and more vals for x to find the best w and b
 y = np.cos(x/2)
 
 fig,ax=plt.subplots(1, 3, figsize=(12, 3), sharey=True)
@@ -168,3 +170,29 @@ for i in range(len(ax)):
 ax[0].set_ylabel("y")
 plt.show()
 print(x)
+"""
+# Now using the scikit learn library 
+
+X_train = np.arange(1,200,1).reshape(-1,1)
+Y_train = 3 * X_train.ravel() + 5 + np.random.randn(len(X_train)) * 20
+
+# scaler object with fit_transform method to normalize the data
+scaler = StandardScaler()
+X_norm = scaler.fit_transform(X_train) 
+
+# creating and fitting a regression model
+sgdr = SGDRegressor(max_iter=1000)
+sgdr.fit(X_norm, Y_train)
+
+# to see the coeffecients and intercept , basically the w and b
+b_norm = sgdr.intercept_
+w_norm = sgdr.coef_
+print(f"model parameters:      w: {w_norm}, b:{b_norm}")
+
+# to make predictions 
+y_pred_sgd = sgdr.predict(X_norm)
+
+# make a prediction using w,b. 
+y_pred = np.dot(X_norm, w_norm) + b_norm 
+
+# didn't do anything today T-T on december 30th 
