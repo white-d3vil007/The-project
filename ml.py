@@ -64,7 +64,6 @@ def compute_MLRgradient(x,y,w,b):
 
     for i in range(m):
         err = (np.dot(x[i],w) + b) - y[i]
-
         for j in range(n):
             dj_dw[j] = dj_dw[j] + err * x[i,j]
         dj_db = dj_db + err
